@@ -21,9 +21,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    /////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    /////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -73,9 +73,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    /////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    //////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -83,26 +83,27 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))){ 
+        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
             String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
             String line;
             int vocabSize = 0;
             while (((line = br.readLine())) != null) {
                 String[] tokens = line.trim().split("\\s+");
-            for (String token : tokens) {
-                String normalizedWord = normalizeWord(token);
-                if (normalizedWord != null && findIndex(vocabulary, normalizedWord) == -1 && vocabSize < MAX_VOCABULARY_SIZE) {
-                   vocabSize++;
-                    vocabulary[vocabSize -1] = normalizedWord;
-                       
-                    }       
-                } 
-            }    
-        String[] finalVocabulary = new String[vocabSize];
-        for (int i = 0; i < vocabSize; i++) {
-            finalVocabulary[i] = vocabulary[i];
-        }      
-        return finalVocabulary;
+                for (String token : tokens) {
+                    String normalizedWord = normalizeWord(token);
+                    if (normalizedWord != null && findIndex(vocabulary, normalizedWord) == -1
+                            && vocabSize < MAX_VOCABULARY_SIZE) {
+                        vocabSize++;
+                        vocabulary[vocabSize - 1] = normalizedWord;
+
+                    }
+                }
+            }
+            String[] finalVocabulary = new String[vocabSize];
+            for (int i = 0; i < vocabSize; i++) {
+                finalVocabulary[i] = vocabulary[i];
+            }
+            return finalVocabulary;
         }
     }
 
@@ -112,8 +113,31 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                int prevIndex = -1;
+                String[] tokens = line.trim().split("\\s+");
+                for (String token : tokens) {
+                    String normalizedWord = normalizeWord(token);
+                    if (normalizedWord != null) {
+                        int currentIndex = findIndex(vocabulary, normalizedWord);
+                        if (currentIndex != -1) {
+                            if (prevIndex != -1) {
+                                counts[prevIndex][currentIndex]++;
+                            }
+                            prevIndex = currentIndex;
+                        } else {
+                            prevIndex = -1; // Reset if the word is not in vocabulary
+                        }
+                    } else {
+                        prevIndex = -1; // Reset if the word is not legal
+                    }
+                }
+            }
+        }
+        return counts;
     }
 
     /*
@@ -147,10 +171,10 @@ public class BigramModel {
         return false;
     }
 
-    /////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    /////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
