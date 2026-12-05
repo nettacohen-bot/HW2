@@ -224,6 +224,8 @@ public class BigramModel {
         return true;
     }
 
+    
+
     ///////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
